@@ -17,12 +17,13 @@ class EventHandler(FileSystemEventHandler):
         self.last_content = None
 
     def on_modified(self, event) -> None:
+        #print(f"File modified: {event.src_path}")
         if not event.is_directory and event.src_path.endswith(os.path.basename(opts.commit_msg_path)):
-            with open(event.src_path, "r") as f:
+            with open(event.src_path, "r", encoding='utf-8') as f:
                 commit_msg = f.read()
-                if self.last_content is not None and commit_msg != self.last_content:
+                if commit_msg != self.last_content:
                     try:
-                        print(f"Commit changes at: {opts.project_path}")
+                        print(f"Commit changes: {commit_msg}")
                         subprocess.run(["git", "add", "-A"], cwd=opts.project_path, check=True)
                         subprocess.run(["git", "commit", "-m", commit_msg, "-q"], cwd=opts.project_path, check=True)
                     except Exception as e:
